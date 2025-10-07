@@ -1,6 +1,3 @@
-/* --------------------
-   RESET DE BASE
--------------------- */
 * {
   margin: 0;
   padding: 0;
@@ -8,22 +5,17 @@
 }
 
 body {
-  font-family: "Poppins", Arial, sans-serif;
+  font-family: Arial, sans-serif;
   line-height: 1.6;
   background: #f9f9f9;
   color: #333;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
-/* --------------------
-   HEADER
--------------------- */
+/* ---------- HEADER ---------- */
 header {
   background: #ff6f61;
   color: white;
-  padding: 20px 10px;
+  padding: 20px;
   text-align: center;
 }
 
@@ -38,13 +30,10 @@ header small {
   color: #fce8e6;
 }
 
-/* --------------------
-   BARRE DE RECHERCHE
--------------------- */
+/* ---------- BARRE DE RECHERCHE ---------- */
 .search-row {
   display: flex;
   justify-content: center;
-  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -54,7 +43,6 @@ header small {
   width: 250px;
   border: none;
   border-radius: 5px;
-  font-size: 1rem;
 }
 
 .search-row button {
@@ -77,28 +65,18 @@ header small {
   color: #333;
 }
 
-/* --------------------
-   CONTENU PRINCIPAL
--------------------- */
+/* ---------- CONTENU PRINCIPAL ---------- */
 main.container {
-  flex: 1;
   padding: 20px;
   max-width: 1000px;
   margin: auto;
 }
 
-.message {
-  text-align: center;
-  margin: 15px 0;
-  font-style: italic;
-  color: #666;
-}
-
-/* --------------------
-   BOUTON RETOUR
--------------------- */
+/* ------------------------------
+   Bouton Retour aux catégories
+------------------------------ */
 #back-btn {
-  display: none;
+  display: none;             /* caché par défaut, JS l'affiche quand nécessaire */
   margin: 15px 0;
   padding: 10px 20px;
   background: #ff6f61;
@@ -113,10 +91,16 @@ main.container {
 #back-btn:hover {
   background: #ff4c3b;
 }
+ 
 
-/* --------------------
-   RÉSULTATS (GRILLE)
--------------------- */
+.message {
+  text-align: center;
+  margin: 15px 0;
+  font-style: italic;
+  color: #666;
+}
+
+/* ---------- GRILLE DE RÉSULTATS ---------- */
 .results {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -131,7 +115,6 @@ main.container {
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.2s;
-  position: relative;
 }
 
 .card:hover {
@@ -151,37 +134,12 @@ main.container {
   color: #444;
 }
 
-/* Bouton favori sur la carte */
-.card .fav-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font-size: 22px;
-  background: rgba(255,255,255,0.8);
-  border-radius: 50%;
-  border: none;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.card .fav-btn:hover {
-  transform: scale(1.2);
-}
-
-.fav-btn.active {
-  color: gold;
-}
-
-/* --------------------
-   DRAWER (DÉTAIL DU PLAT)
--------------------- */
+/* ---------- DRAWER (DÉTAILS) ---------- */
 .drawer {
   position: fixed;
   top: 0;
   right: -100%;
-  width: 380px;
+  width: 350px;
   height: 100%;
   background: white;
   box-shadow: -3px 0 6px rgba(0,0,0,0.2);
@@ -199,13 +157,6 @@ main.container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.drawer strong {
-  font-size: 1.2rem;
-  color: #333;
 }
 
 .drawer img {
@@ -221,13 +172,12 @@ main.container {
 
 .drawer p {
   margin-top: 10px;
-  text-align: justify;
 }
 
 .ingredients {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .ingredients span {
@@ -237,9 +187,19 @@ main.container {
   font-size: 0.9rem;
 }
 
-/* --------------------
-   FOOTER
--------------------- */
+/* ---------- FAVORIS ---------- */
+.fav-btn {
+  font-size: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.fav-btn.active {
+  color: gold;
+}
+
+/* ---------- FOOTER ---------- */
 footer {
   margin-top: 40px;
   padding: 15px;
@@ -247,63 +207,4 @@ footer {
   background: #333;
   color: #fff;
   font-size: 0.9rem;
-}
-
-/* --------------------
-   RESPONSIVITÉ
--------------------- */
-
-/* Petits écrans : Smartphones */
-@media (max-width: 600px) {
-  header h1 {
-    font-size: 1.4rem;
-  }
-
-  .search-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .search-row input {
-    width: 100%;
-  }
-
-  .search-row button {
-    width: 100%;
-  }
-
-  .drawer {
-    width: 100%;
-  }
-
-  .results {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #back-btn {
-    width: 100%;
-  }
-}
-
-/* Tablettes moyennes */
-@media (min-width: 601px) and (max-width: 992px) {
-  .results {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  }
-
-  .drawer {
-    width: 60%;
-  }
-}
-
-/* Très grands écrans */
-@media (min-width: 1200px) {
-  .drawer {
-    width: 400px;
-  }
-
-  main.container {
-    max-width: 1200px;
-  }
 }
