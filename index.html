@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chercheur de recettes - TheMealDB</title>
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header>
+    <h1>Chercheur de recettes <small>(TheMealDB)</small></h1>
+    <div class="search-row">
+      <button id="home-btn" class="secondary">Accueil</button>
+      <input id="ingredient" type="text" placeholder="Rechercher par ingrédient (ex: poulet)" />
+      <button id="search-btn">Rechercher</button>
+      <button id="random-btn" class="secondary">Plat aléatoire</button>
+       <button id="fav-btn">Favoris</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div id="status" class="message">Bienvenue ! Choisissez une catégorie ou recherchez un ingrédient.</div>
+      <div><small id="count"></small></div>
+    </div>
+
+    <button id="back-btn" class="secondary" style="display:none;">Retour aux catégories</button>
+    <div id="results" class="results" aria-live="polite"></div>
+    <div id="empty" class="message" hidden>Aucun résultat trouvé.</div>
+  </main>
+
+  <!-- Drawer : Détails du plat -->
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="header">
+      <strong id="meal-name">Nom du plat</strong>
+      <div class="toolbar">
+        <button id="fav-detail" class="fav-btn">☆</button>
+        <button id="close-drawer" class="secondary">Fermer</button>
+      </div>
+    </div>
+    <div class="content">
+      <img id="meal-thumb" src="" alt="" />
+      <h4>Ingrédients</h4>
+      <div id="ingredients" class="ingredients"></div>
+      <h4>Instructions</h4>
+      <p id="instructions"></p>
+    </div>
+  </aside>
+
+  <footer>
+    Prototype simple — Données via <a href="https://www.themealdb.com" target="_blank">TheMealDB</a>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+/* --------------------
+   RESET DE BASE
+-------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", Arial, sans-serif;
+  line-height: 1.6;
+  background: #f9f9f9;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------
+   HEADER
+-------------------- */
+header {
+  background: #ff6f61;
+  color: white;
+  padding: 20px 10px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+header small {
+  font-weight: normal;
+  font-size: 0.9rem;
+  color: #fce8e6;
+}
+
+/* --------------------
+   BARRE DE RECHERCHE
+-------------------- */
+.search-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-row input {
+  padding: 10px;
+  width: 250px;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+}
+
+.search-row button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background: white;
+  color: #ff6f61;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.search-row button:hover {
+  background: #ffe5e0;
+}
+
+.search-row .secondary {
+  background: #fff;
+  color: #333;
+}
+
+/* --------------------
+   CONTENU PRINCIPAL
+-------------------- */
+main.container {
+  flex: 1;
+  padding: 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.message {
+  text-align: center;
+  margin: 15px 0;
+  font-style: italic;
+  color: #666;
+}
+
+/* --------------------
+   BOUTON RETOUR
+-------------------- */
+#back-btn {
+  display: none;
+  margin: 15px 0;
+  padding: 10px 20px;
+  background: #ff6f61;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#back-btn:hover {
+  background: #ff4c3b;
+}
+
+/* --------------------
+   RÉSULTATS (GRILLE)
+-------------------- */
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s;
+  position: relative;
+}
+
+.card:hover {
+  transform: scale(1.03);
+}
+
+.card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.card .card-title {
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  color: #444;
+}
+
+/* Bouton favori sur la carte */
+.card .fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 22px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 50%;
+  border: none;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.card .fav-btn:hover {
+  transform: scale(1.2);
+}
+
+.fav-btn.active {
+  color: gold;
+}
+
+/* --------------------
+   DRAWER (DÉTAIL DU PLAT)
+-------------------- */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 380px;
+  height: 100%;
+  background: white;
+  box-shadow: -3px 0 6px rgba(0,0,0,0.2);
+  padding: 20px;
+  transition: right 0.3s ease-in-out;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.drawer.open {
+  right: 0;
+}
+
+.drawer .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.drawer strong {
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.drawer img {
+  width: 100%;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.drawer h4 {
+  margin-top: 15px;
+  color: #ff6f61;
+}
+
+.drawer p {
+  margin-top: 10px;
+  text-align: justify;
+}
+
+.ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ingredients span {
+  background: #ffe5e0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+}
+
+/* --------------------
+   FOOTER
+-------------------- */
+footer {
+  margin-top: 40px;
+  padding: 15px;
+  text-align: center;
+  background: #333;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+/* --------------------
+   RESPONSIVITÉ
+-------------------- */
+
+/* Petits écrans : Smartphones */
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 1.4rem;
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .search-row input {
+    width: 100%;
+  }
+
+  .search-row button {
+    width: 100%;
+  }
+
+  .drawer {
+    width: 100%;
+  }
+
+  .results {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #back-btn {
+    width: 100%;
+  }
+}
+
+/* Tablettes moyennes */
+@media (min-width: 601px) and (max-width: 992px) {
+  .results {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .drawer {
+    width: 60%;
+  }
+}
+
+/* Très grands écrans */
+@media (min-width: 1200px) {
+  .drawer {
+    width: 400px;
+  }
+
+  main.container {
+    max-width: 1200px;
+  }
+}
