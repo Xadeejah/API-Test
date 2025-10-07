@@ -108,6 +108,35 @@ main.container {
   margin-top: 20px;
 }
 
+/* ---------- PAGINATION ---------- */
+.pagination {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.pagination button {
+  border: none;
+  background: #ff6f61;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.pagination button:hover {
+  background: #ff4c3b;
+}
+
+.pagination button.active {
+  background: #333;
+}
+
+
 .card {
   background: white;
   border-radius: 10px;

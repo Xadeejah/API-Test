@@ -12,6 +12,7 @@ const resultsEl = document.getElementById("results");
 const emptyEl = document.getElementById("empty");
 const countEl = document.getElementById("count");
 const statusEl = document.getElementById("status");
+const paginationEl = document.getElementById("pagination");
 
 const drawer = document.getElementById("drawer");
 const mealNameEl = document.getElementById("meal-name");
@@ -21,7 +22,7 @@ const instructionsEl = document.getElementById("instructions");
 const closeDrawerBtn = document.getElementById("close-drawer");
 const favDetailBtn = document.getElementById("fav-detail");
 
-// Gestion des favoris via localStorage
+// ---------------------- FAVORIS ----------------------
 function getFavorites() {
   return JSON.parse(localStorage.getItem("favorites")) || [];
 }
@@ -48,18 +49,17 @@ function isFavorite(id) {
   return getFavorites().includes(id);
 }
 
-// Afficher un message
+// ---------------------- AFFICHAGE ----------------------
 function showMessage(msg) {
   statusEl.textContent = msg;
 }
 
-// Ouvrir / fermer le drawer
 function toggleDrawer(open) {
   drawer.classList.toggle("open", open);
   drawer.setAttribute("aria-hidden", !open);
 }
 
-// Traductions
+// ---------------------- TRADUCTION ----------------------
 async function traduireTexte(texte) {
   if (!texte) return "";
   try {
@@ -90,12 +90,13 @@ async function traduireLongTexte(texte) {
   return result;
 }
 
-// Afficher les catégories
+// ---------------------- CATEGORIES ----------------------
 async function showCategories() {
   try {
     showMessage("Chargement des catégories...");
     resultsEl.innerHTML = "";
     emptyEl.hidden = true;
+    paginationEl.innerHTML = "";
     backBtn.style.display = "none";
 
     const res = await fetch(`${API_BASE}/categories.php`);
@@ -104,16 +105,13 @@ async function showCategories() {
 
     countEl.textContent = `${categories.length} catégories disponibles`;
 
-    categories.forEach(cat => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `
-        <img src="${cat.strCategoryThumb}" alt="${cat.strCategory}">
-        <div class="card-title">${cat.strCategory}</div>
-      `;
-      card.addEventListener("click", () => loadMealsByCategory(cat.strCategory));
-      resultsEl.appendChild(card);
-    });
+    displayResults(categories.map(cat => ({
+      idMeal: cat.idCategory,
+      strMeal: cat.strCategory,
+      strMealThumb: cat.strCategoryThumb,
+      _isCategory: true
+    })));
+
     showMessage("Catégories disponibles");
   } catch (err) {
     showMessage("Erreur lors du chargement des catégories.");
@@ -121,7 +119,7 @@ async function showCategories() {
   }
 }
 
-// Charger les plats d'une catégorie
+// ---------------------- PLATS PAR CATÉGORIE ----------------------
 async function loadMealsByCategory(category) {
   try {
     showMessage(`Chargement des plats de la catégorie "${category}"...`);
@@ -136,7 +134,7 @@ async function loadMealsByCategory(category) {
   }
 }
 
-// Rechercher par ingrédient
+// ---------------------- RECHERCHE ----------------------
 async function searchMeals() {
   const ingredient = searchInput.value.trim();
   if (!ingredient) {
@@ -147,6 +145,7 @@ async function searchMeals() {
   showMessage(`Recherche de plats contenant "${ingredient}"...`);
   resultsEl.innerHTML = "";
   emptyEl.hidden = true;
+  paginationEl.innerHTML = "";
 
   try {
     const res = await fetch(`${API_BASE}/filter.php?i=${ingredient}`);
@@ -167,31 +166,91 @@ async function searchMeals() {
   }
 }
 
-// Afficher les cartes
+// ---------------------- AFFICHAGE DES CARTES + PAGINATION ----------------------
 function displayResults(meals) {
   resultsEl.innerHTML = "";
-  meals.forEach(meal => {
-    const card = document.createElement("div");
-    card.className = "card";
-    const favActive = isFavorite(meal.idMeal) ? "active" : "";
-    card.innerHTML = `
-      <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
-      <div class="card-title">${meal.strMeal}</div>
-      <button class="fav-btn ${favActive}" data-id="${meal.idMeal}">☆</button>
-    `;
-    card.querySelector(".fav-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const btn = e.target;
-      const id = btn.getAttribute("data-id");
-      const active = toggleFavorite(id);
-      btn.classList.toggle("active", active);
+  paginationEl.innerHTML = "";
+  emptyEl.hidden = true;
+
+  if (!meals || meals.length === 0) {
+    emptyEl.hidden = false;
+    countEl.textContent = "0 résultat";
+    return;
+  }
+
+  const itemsPerPage = 12;
+  let currentPage = 1;
+  const totalPages = Math.ceil(meals.length / itemsPerPage);
+
+  function renderPage(page) {
+    resultsEl.innerHTML = "";
+    const start = (page - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    const pageMeals = meals.slice(start, end);
+
+    pageMeals.forEach(meal => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const favActive = isFavorite(meal.idMeal) ? "active" : "";
+      card.innerHTML = `
+        <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
+        <div class="card-title">${meal.strMeal}</div>
+        <button class="fav-btn ${favActive}" data-id="${meal.idMeal}">☆</button>
+      `;
+
+      // Gestion favoris
+      card.querySelector(".fav-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const btn = e.target;
+        const id = btn.getAttribute("data-id");
+        const active = toggleFavorite(id);
+        btn.classList.toggle("active", active);
+      });
+
+      // Si c'est une catégorie, on charge ses plats, sinon les détails du plat
+      card.addEventListener("click", () => {
+        if (meal._isCategory) loadMealsByCategory(meal.strMeal);
+        else loadMealDetail(meal.idMeal);
+      });
+
+      resultsEl.appendChild(card);
     });
-    card.addEventListener("click", () => loadMealDetail(meal.idMeal));
-    resultsEl.appendChild(card);
-  });
+
+    // Afficher pagination + infos
+    renderPagination(page);
+    countEl.textContent = `Page ${page} / ${totalPages} — ${meals.length} résultat(s)`;
+  }
+
+  function renderPagination(page) {
+    paginationEl.innerHTML = "";
+    if (totalPages <= 1) return;
+
+    const prevBtn = document.createElement("button");
+    prevBtn.textContent = "◀";
+    prevBtn.disabled = page === 1;
+    prevBtn.addEventListener("click", () => renderPage(page - 1));
+    paginationEl.appendChild(prevBtn);
+
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = i;
+      if (i === page) btn.classList.add("active");
+      btn.addEventListener("click", () => renderPage(i));
+      paginationEl.appendChild(btn);
+    }
+
+    const nextBtn = document.createElement("button");
+    nextBtn.textContent = "▶";
+    nextBtn.disabled = page === totalPages;
+    nextBtn.addEventListener("click", () => renderPage(page + 1));
+    paginationEl.appendChild(nextBtn);
+  }
+
+  renderPage(currentPage);
 }
 
-// Charger les détails d’un plat
+// ---------------------- DÉTAILS DU PLAT ----------------------
 async function loadMealDetail(id) {
   try {
     showMessage("Chargement des détails du plat...");
@@ -221,7 +280,6 @@ async function loadMealDetail(id) {
 
     instructionsEl.textContent = instructionsTraduites;
 
-    // Gestion du bouton favori dans le détail
     favDetailBtn.classList.toggle("active", isFavorite(id));
     favDetailBtn.onclick = () => {
       const active = toggleFavorite(id);
@@ -236,11 +294,12 @@ async function loadMealDetail(id) {
   }
 }
 
-// Afficher les favoris
+// ---------------------- FAVORIS ----------------------
 async function showFavorites() {
   const favs = getFavorites();
   if (favs.length === 0) {
     resultsEl.innerHTML = "";
+    paginationEl.innerHTML = "";
     emptyEl.hidden = false;
     countEl.textContent = "0 favori";
     showMessage("Aucun plat en favori.");
@@ -261,12 +320,11 @@ async function showFavorites() {
   }
 
   displayResults(meals);
-  countEl.textContent = `${meals.length} favori(s)`;
   showMessage("Vos plats favoris");
   backBtn.style.display = "block";
 }
 
-// Plat aléatoire
+// ---------------------- PLAT ALÉATOIRE ----------------------
 async function randomMeal() {
   try {
     const res = await fetch(`${API_BASE}/random.php`);
@@ -278,7 +336,7 @@ async function randomMeal() {
   }
 }
 
-// Événements
+// ---------------------- ÉVÉNEMENTS ----------------------
 backBtn.addEventListener("click", () => {
   backBtn.style.display = "none";
   showCategories();
@@ -289,5 +347,5 @@ homeBtn.addEventListener("click", showCategories);
 closeDrawerBtn.addEventListener("click", () => toggleDrawer(false));
 favBtn.addEventListener("click", showFavorites);
 
-// Charger les catégories au démarrage
+// ---------------------- DÉMARRAGE ----------------------
 document.addEventListener("DOMContentLoaded", showCategories);
